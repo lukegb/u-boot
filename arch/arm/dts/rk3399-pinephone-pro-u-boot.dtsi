@@ -6,6 +6,19 @@
 #include "rk3399-u-boot.dtsi"
 #include "rk3399-sdram-lpddr4-100.dtsi"
 
+/ {
+	aliases {
+		spi0 = &spi1;
+	};
+};
+
+&i2c0 {
+	bootph-all;
+};
+
+&rk818 {
+	bootph-all;
+};
 &sdhci {
 	max-frequency = <25000000>;
 };
