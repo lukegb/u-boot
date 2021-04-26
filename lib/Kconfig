@@ -1348,6 +1348,8 @@ config UTHREAD_STACK_SIZE
 	  When the stack_sz argument to uthread_create() is zero then this
 	  value is used.
 
+source "lib/PDCursesMod/Kconfig"
+
 endmenu
 
 source "lib/fwu_updates/Kconfig"
