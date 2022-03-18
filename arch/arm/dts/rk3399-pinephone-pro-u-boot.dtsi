@@ -10,6 +10,26 @@
 	aliases {
 		spi0 = &spi1;
 	};
+	smbios {
+		compatible = "u-boot,sysinfo-smbios";
+
+		smbios {
+			system {
+				manufacturer = "PINE64";
+				product = "PinePhone Pro";
+				family = "PinePhone";
+			};
+
+			baseboard {
+				manufacturer = "PINE64";
+				product = "PinePhone Pro";
+			};
+
+			chassis {
+				manufacturer = "PINE64";
+			};
+		};
+	};
 };
 
 &i2c0 {
