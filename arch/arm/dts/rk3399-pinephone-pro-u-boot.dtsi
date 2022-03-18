@@ -6,6 +6,29 @@
 #include "rk3399-u-boot.dtsi"
 #include "rk3399-sdram-lpddr4-100.dtsi"
 
+/ {
+	smbios {
+		compatible = "u-boot,sysinfo-smbios";
+
+		smbios {
+			system {
+				manufacturer = "PINE64";
+				product = "PinePhone Pro";
+				family = "PinePhone";
+			};
+
+			baseboard {
+				manufacturer = "PINE64";
+				product = "PinePhone Pro";
+			};
+
+			chassis {
+				manufacturer = "PINE64";
+			};
+		};
+	};
+};
+
 &i2c0 {
 	bootph-all;
 };
