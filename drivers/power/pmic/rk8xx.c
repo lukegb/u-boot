@@ -4,6 +4,7 @@
  * Written by Simon Glass <sjg@chromium.org>
  */
 
+#include <asm/global_data.h>
 #include <dm.h>
 #include <dm/lists.h>
 #include <bitfield.h>
@@ -14,6 +15,8 @@
 #include <power/pmic.h>
 #include <spi.h>
 #include <sysreset.h>
+
+DECLARE_GLOBAL_DATA_PTR;
 
 static int rk8xx_sysreset_request(struct udevice *dev, enum sysreset_t type)
 {
@@ -220,7 +223,7 @@ static int rk8xx_bind(struct udevice *dev)
 
 	debug("%s: '%s' - found regulators subnode\n", __func__, dev->name);
 
-	if (CONFIG_IS_ENABLED(SYSRESET) &&
+	if (CONFIG_IS_ENABLED(SYSRESET) && (gd->flags & GD_FLG_RELOC) &&
 	    (dev_read_bool(dev, "rockchip,system-power-controller") ||
 	     dev_read_bool(dev, "system-power-controller"))) {
 		ret = device_bind_driver_to_node(dev, "rk8xx_sysreset",
