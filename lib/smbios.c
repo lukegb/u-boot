@@ -19,6 +19,7 @@
 #include <version.h>
 #include <malloc.h>
 #include <dm/ofnode.h>
+#include <version_string.h>
 #ifdef CONFIG_CPU
 #include <cpu.h>
 #include <dm/uclass-internal.h>
@@ -472,10 +473,10 @@ static int smbios_write_type0(ulong *current, int *handle,
 	fill_smbios_header(t, SMBIOS_BIOS_INFORMATION, len, *handle);
 	smbios_set_eos(ctx, t->eos);
 	t->vendor = smbios_add_prop_si(ctx, NULL, SYSID_SM_BIOS_VENDOR,
-				       "U-Boot");
+				       "Tow-Boot");
 
-	t->bios_ver = smbios_add_prop_si(ctx, "version", SYSID_SM_BIOS_VER,
-					 PLAIN_VERSION);
+	/* Hardcode full version string */
+	t->bios_ver = smbios_add_string(ctx, version_string);
 	if (t->bios_ver)
 		gd->smbios_version = ctx->last_str;
 	log_debug("smbios_version = %p: '%s'\n", gd->smbios_version,
