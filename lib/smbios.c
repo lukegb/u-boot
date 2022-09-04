@@ -180,6 +180,31 @@ static const struct map_sysinfo *convert_sysinfo_to_dt(const char *node, const c
 }
 
 /**
+ * smbios_enclosure_from_string() - returns smbios byte value for chassis type string.
+ *
+ * The chassis type string values are the recommended root node properties as
+ * defined in the device tree specification 3.2 Root node.
+ *
+ * The byte values are the closest equivalent values as defined in the SMBIOS
+ * specification, 7.4.1 System Enclosure or Chassis Types.
+ */
+static int smbios_enclosure_from_string(const char *str)
+{
+	if (!strncmp(str, "desktop", 7)) return SMBIOS_ENCLOSURE_DESKTOP;
+	if (!strncmp(str, "laptop", 6)) return SMBIOS_ENCLOSURE_LAPTOP;
+	if (!strncmp(str, "convertible", 11)) return SMBIOS_ENCLOSURE_CONVERTIBLE;
+	if (!strncmp(str, "server", 6)) return SMBIOS_ENCLOSURE_MAIN_SERVER_CHASSIS;
+	if (!strncmp(str, "tablet", 6)) return SMBIOS_ENCLOSURE_TABLET;
+	/* Hand Held is the closest there is */
+	if (!strncmp(str, "handset", 7)) return SMBIOS_ENCLOSURE_HAND_HELD;
+	/* SMBIOS does not define watch */
+	if (!strncmp(str, "watch", 5)) return SMBIOS_ENCLOSURE_OTHER;
+	if (!strncmp(str, "embedded", 8)) return SMBIOS_ENCLOSURE_EMBEDDED_PC;
+	
+	return SMBIOS_ENCLOSURE_UNKNOWN;
+}
+
+/**
  * smbios_add_string() - add a string to the string area
  *
  * This adds a string to the string area which is appended directly after
@@ -660,6 +685,17 @@ static int smbios_write_type3(ulong *current, int *handle,
 	t->chassis_type = smbios_get_val_si(ctx, "chassis-type",
 					    SYSID_SM_ENCLOSURE_TYPE,
 					    SMBIOS_ENCLOSURE_UNKNOWN);
+	if (t->chassis_type == SMBIOS_ENCLOSURE_UNKNOWN &&
+	    IS_ENABLED(CONFIG_OF_CONTROL)) {
+		ofnode node = ofnode_path("/");
+		const char *chassis_type;
+
+		if (ofnode_valid(node)) {
+			chassis_type = ofnode_read_string(node, "chassis-type");
+			if (chassis_type)
+				t->chassis_type = smbios_enclosure_from_string(chassis_type);
+		}
+	}
 	t->bootup_state = smbios_get_val_si(ctx, "bootup-state",
 					    SYSID_SM_ENCLOSURE_BOOTUP,
 					    SMBIOS_STATE_UNKNOWN);
