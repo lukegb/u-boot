@@ -255,4 +255,6 @@ struct rk8xx_priv {
 
 int rk8xx_spl_configure_buck(struct udevice *pmic, int buck, int uvolt);
 
+int rk818_wait_battery(struct udevice *dev);
+
 #endif
