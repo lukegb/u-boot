@@ -14,7 +14,11 @@
 #ifndef CONFIG_XPL_BUILD
 
 #ifndef BOOT_TARGETS
+#ifdef CONFIG_ROCKCHIP_RK3399
 #define BOOT_TARGETS	"mmc1 mmc0 nvme scsi usb pxe dhcp spi"
+#else
+#define BOOT_TARGETS	"mmc1 mmc0 usb pxe dhcp"
+#endif
 #endif
 
 #ifdef CONFIG_ARM64
