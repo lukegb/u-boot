@@ -103,6 +103,7 @@ config EFI_SET_TIME
 
 config EFI_HAVE_RUNTIME_RESET
 	bool "Reset runtime service"
+	default n if ROCKCHIP_RK3399
 	default y
 	depends on ARCH_BCM283X || FSL_LAYERSCAPE || PSCI_RESET || \
 		   SANDBOX || SYSRESET_SBI || SYSRESET_X86

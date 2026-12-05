@@ -121,6 +121,11 @@ static ulong alloc_fb(struct udevice *dev, ulong *addrp)
 	size = alloc_fb_(plat->align, plat->size, addrp);
 	plat->base = *addrp;
 
+	/* Clear the reserved framebuffer; some data might be sticking in from warm reset. */
+	void *fb = map_sysmem(plat->base, size);
+	memset(fb, 0x00, size);
+	unmap_sysmem(fb);
+
 	return size;
 }
 

@@ -10697,8 +10697,12 @@ static int run_list(struct pipe *pi)
 				 * If run from run_command, run_command_flags will be set, so we check
 				 * this to know if we are in main input shell.
 				 */
-				if (!G.run_command_flags)
+				if (!G.run_command_flags) {
 					printf("exit not allowed from main input shell.\n");
+#ifdef CONFIG_TOW_BOOT_MENU
+					printf("\nUse `run menucmd` to get back to the menu.\n");
+#endif
+				}
 
 				break;
 			}
