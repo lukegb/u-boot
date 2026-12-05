@@ -116,6 +116,29 @@
 #endif
 
 #ifndef BOOT_TARGET_DEVICES
+#if defined(CONFIG_TOW_BOOT_PREDICTABLE_BOOT_PREFER_INTERNAL)
+#define BOOT_TARGET_DEVICES(func) \
+	func(MMC, mmc, 1) /* eMMC */ \
+	BOOT_TARGET_NVME(func) \
+	BOOT_TARGET_SCSI(func) \
+	func(MMC, mmc, 0) /* SD */ \
+	func(MMC, mmc, 2) /* (generally sdio) */ \
+	BOOT_TARGET_DEVICES_USB(func) \
+	BOOT_TARGET_PXE(func) \
+	BOOT_TARGET_DHCP(func) \
+	func(ROMUSB, romusb, na)
+#elif defined(CONFIG_TOW_BOOT_PREDICTABLE_BOOT_PREFER_EXTERNAL)
+#define BOOT_TARGET_DEVICES(func) \
+	BOOT_TARGET_DEVICES_USB(func) \
+	func(MMC, mmc, 0) /* SD */ \
+	BOOT_TARGET_SCSI(func) \
+	BOOT_TARGET_NVME(func) \
+	func(MMC, mmc, 1) /* eMMC */ \
+	func(MMC, mmc, 2) /* (generally sdio) */ \
+	BOOT_TARGET_PXE(func) \
+	BOOT_TARGET_DHCP(func) \
+	func(ROMUSB, romusb, na)
+#else
 #define BOOT_TARGET_DEVICES(func) \
 	func(ROMUSB, romusb, na)  \
 	func(USB_DFU, usbdfu, na)  \
@@ -125,6 +148,7 @@
 	BOOT_TARGET_SCSI(func) \
 	BOOT_TARGET_PXE(func) \
 	BOOT_TARGET_DHCP(func)
+#endif
 #endif
 
 #define BOOTM_SIZE		__stringify(0x1700000)

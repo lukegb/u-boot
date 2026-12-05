@@ -79,6 +79,8 @@ struct vid_rgb {
 	u32 b;
 };
 
+static bool video_is_dirty = false;
+
 void video_set_flush_dcache(struct udevice *dev, bool flush)
 {
 	struct video_priv *priv = dev_get_uclass_priv(dev);
@@ -120,6 +122,9 @@ static ulong alloc_fb(struct udevice *dev, ulong *addrp)
 
 	size = alloc_fb_(plat->align, plat->size, addrp);
 	plat->base = *addrp;
+
+	/* Clear the reserved famebuffer; some data might be sticking in from warm reset. */
+	memset(plat->base, 0x00, size);
 
 	return size;
 }
@@ -506,6 +511,7 @@ int video_sync(struct udevice *vid, bool force)
 			return ret;
 	}
 
+	video_is_dirty = true;
 	if (CONFIG_IS_ENABLED(CYCLIC) && !force &&
 	    get_timer(priv->last_sync) < CONFIG_VIDEO_SYNC_MS)
 		return 0;
@@ -519,6 +525,7 @@ int video_sync(struct udevice *vid, bool force)
 	/* to see the copy framebuffer, use priv->copy_fb */
 	sandbox_sdl_sync(priv->fb);
 #endif
+	video_is_dirty = false;
 	priv->last_sync = get_timer(0);
 
 	if (IS_ENABLED(CONFIG_VIDEO_DAMAGE)) {
@@ -563,6 +570,13 @@ bool video_is_active(void)
 	}
 
 	return false;
+}
+
+void video_sync_dirty(void)
+{
+	if (video_is_dirty) {
+		video_sync_all();
+	}
 }
 
 int video_get_xsize(struct udevice *dev)

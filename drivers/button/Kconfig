@@ -20,6 +20,13 @@ config BUTTON_REMAP_PHONE_KEYS
 	  - Volume down: Down
 	  - Power: Enter
 
+config BUTTON_SUN4I_LRADC
+	bool "Allwinner LRADC button driver"
+	depends on BUTTON
+	help
+	  Specific for Allwinner LRADC.
+	  (WIP)
+
 config BUTTON_ADC
 	bool "Button adc"
 	depends on BUTTON

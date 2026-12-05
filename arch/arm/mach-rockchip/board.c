@@ -202,8 +202,14 @@ int board_late_init(void)
 	return rk_board_late_init();
 }
 
+void __weak pmic_setup(void)
+{
+}
+
 int board_init(void)
 {
+	pmic_setup();
+
 	return 0;
 }
 

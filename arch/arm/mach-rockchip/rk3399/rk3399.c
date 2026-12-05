@@ -229,9 +229,14 @@ void __weak led_setup(void)
 {
 }
 
+void __weak setup_gpio_pins(void)
+{
+}
+
 void spl_board_init(void)
 {
 	led_setup();
+	setup_gpio_pins();
 }
 #endif
 #endif
