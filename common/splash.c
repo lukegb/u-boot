@@ -22,6 +22,7 @@
 
 #include <display_options.h>
 #include <env.h>
+#include <errno.h>
 #include <mapmem.h>
 #include <splash.h>
 #include <video.h>
@@ -95,11 +96,15 @@ void splash_display_banner(void)
  */
 int splash_display(void)
 {
-	// Clamp to bottom right
-	int x = BMP_ALIGN_END, y = BMP_ALIGN_END;
-
 #if CONFIG_IS_ENABLED(VIDEO) && !CONFIG_IS_ENABLED(HIDE_LOGO_VERSION)
 	splash_display_banner();
 #endif
+#if CONFIG_IS_ENABLED(VIDEO) && IS_ENABLED(CONFIG_VIDEO_LOGO) && CONFIG_IS_ENABLED(BMP)
+	// Clamp to bottom right
+	int x = BMP_ALIGN_END, y = BMP_ALIGN_END;
+
 	return bmp_display(map_to_sysmem(bmp_logo_bitmap), x, y);
+#else
+	return -ENOSYS;
+#endif
 }
